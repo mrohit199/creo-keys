@@ -1,0 +1,271 @@
+{
+ "_help": "Creo Keys layout. The same left-hand keys run a different Creo command in each mode. Each entry: key -> {label, cmd (a Creo ProCmd command name, as Creo writes it in the trail file) or macro (a raw mapkey body)}. A key listed in any mode is switched in every mode: where a mode doesn't list it, it does nothing there. Set \"keep_config_pro\": true on a mode to use your own config.pro mapkeys for that mode instead of the keys listed here. Edit, then press Rebuild keys on the Creo Keys page in Creo.",
+ "modes": {
+  "drawing": {
+   "title": "Drawing",
+   "keep_config_pro": false,
+   "keys": {
+    "q": {
+     "label": "Dimension",
+     "cmd": "ProCmdDwgCrStdNewRefDim"
+    },
+    "qw": {
+     "label": "Ordinate dimension",
+     "cmd": "ProCmdDwgCrOrdDim"
+    },
+    "d": {
+     "label": "Open model",
+     "cmd": "ProCmdOpenModel"
+    },
+    "b": {
+     "label": "Break",
+     "cmd": "ProCmdDwgDtlBreak"
+    },
+    "xb": {
+     "label": "Show annotations",
+     "cmd": "ProCmdDwgShowAllAnnots"
+    },
+    "xx": {
+     "label": "Measure",
+     "cmd": "ProCmdNmdTool"
+    },
+    "xv": {
+     "label": "General view",
+     "cmd": "ProCmdDwgViewGen"
+    },
+    "xd": {
+     "label": "Projection view",
+     "cmd": "ProCmdDwgViewProj"
+    },
+    "xf": {
+     "label": "Flip arrows",
+     "cmd": "ProCmdDwgFlipArrows"
+    },
+    "xr": {
+     "label": "Edit attachment",
+     "cmd": "ProCmdDwgPopEditAtt"
+    },
+    "xg": {
+     "label": "Regenerate model",
+     "cmd": "ProCmdDwgRegenModel"
+    },
+    "xc": {
+     "label": "Jog",
+     "cmd": "ProCmdDwgDtlMakeJog"
+    },
+    "xs": {
+     "label": "Snap line",
+     "cmd": "ProCmdDwgCrSnapLine"
+    },
+    "wq": {
+     "label": "Center text",
+     "cmd": "ProCmdDtlSetCenterJustify"
+    },
+    "wx": {
+     "label": "Close window",
+     "cmd": "ProCmdWinCloseGroup"
+    },
+    "ws": {
+     "label": "Erase",
+     "cmd": "ProCmdDwgErase"
+    },
+    "wa": {
+     "label": "Custom symbol",
+     "cmd": "ProCmdDwgCrSymInstCust"
+    },
+    "wg": {
+     "label": "Geometric tolerance",
+     "cmd": "ProCmdDwgCrGtolSpecTol"
+    },
+    "ww": {
+     "label": "Underline text",
+     "cmd": "ProCmdDtlToggleUnderline"
+    },
+    "wt": {
+     "label": "Text font",
+     "cmd": "ProCmdDtlSetTextFont"
+    }
+   }
+  },
+  "part": {
+   "title": "Part",
+   "keys": {
+    "q": {
+     "label": "Edit Definition",
+     "cmd": "ProCmdRedefine"
+    },
+    "xx": {
+     "label": "Measure",
+     "cmd": "ProCmdNmdTool"
+    },
+    "wx": {
+     "label": "Close window",
+     "cmd": "ProCmdWinCloseGroup"
+    },
+    "b": {
+     "label": "Hide",
+     "cmd": "ProCmdViewHide"
+    },
+    "d": {
+     "label": "Open selected part",
+     "cmd": "ProCmdOpenModel"
+    },
+    "xf": {
+     "label": "Family Table",
+     "cmd": "ProCmdMmFamTab"
+    },
+    "xb": {
+     "label": "Show",
+     "cmd": "ProCmdViewShow"
+    },
+    "wq": {
+     "label": "Open generic",
+     "cmd": "ProCmdOpenGenModel"
+    },
+    "xr": {
+     "label": "Relations",
+     "cmd": "ProCmdMmRels"
+    },
+    "ed": {
+     "label": "Extrude",
+     "cmd": "ProCmdFtExtrude"
+    },
+    "wt": {
+     "label": "Insert Here",
+     "cmd": "ProCmdActivateInsert"
+    },
+    "xd": {
+     "label": "Suppress",
+     "cmd": "ProCmdSuppress"
+    },
+    "xg": {
+     "label": "Pattern",
+     "cmd": "ProCmdPattern"
+    },
+    "xv": {
+     "label": "View Normal",
+     "cmd": "ProCmdViewNormal"
+    },
+    "wf": {
+     "label": "Round",
+     "cmd": "ProCmdRound"
+    },
+    "wg": {
+     "label": "Datum Plane",
+     "cmd": "ProCmdDatumPlane"
+    },
+    "xc": {
+     "label": "Chamfer",
+     "cmd": "ProCmdChamferEdge"
+    },
+    "xt": {
+     "label": "Draft",
+     "cmd": "ProCmdDraft"
+    },
+    "ws": {
+     "label": "Mirror",
+     "cmd": "ProCmdEditMirror"
+    },
+    "xs": {
+     "label": "Remove (flexible)",
+     "cmd": "ProCmdFtRemoveSrf"
+    },
+    "ss": {
+     "label": "Sketch",
+     "cmd": "ProCmdDatumSketCurve"
+    }
+   }
+  },
+  "assembly": {
+   "title": "Assembly",
+   "same_as": "part",
+   "keys": {
+    "wa": {
+     "label": "Assemble",
+     "cmd": "ProCmdCompAssem"
+    },
+    "wz": {
+     "label": "Replace",
+     "cmd": "ProCmdReplComp"
+    },
+    "ww": {
+     "label": "Activate",
+     "cmd": "ProCmdMakeActive"
+    }
+   }
+  },
+  "sketch": {
+   "title": "Sketch",
+   "keys": {
+    "xv": {
+     "label": "Sketch View",
+     "cmd": "ProCmdViewSketchView"
+    },
+    "wq": {
+     "label": "Sketch OK (done)",
+     "cmd": "ProCmdSketDone"
+    },
+    "xr": {
+     "label": "References",
+     "cmd": "ProCmdSketReferences"
+    },
+    "q": {
+     "label": "Dimension",
+     "cmd": "ProCmdSketDimension"
+    },
+    "wx": {
+     "label": "Sketch Cancel",
+     "cmd": "ProCmdSketQuit"
+    },
+    "wa": {
+     "label": "Coincident",
+     "cmd": "ProCmdSketAlignConstr"
+    },
+    "cc": {
+     "label": "Corner",
+     "cmd": "ProCmdEditCorner"
+    },
+    "xg": {
+     "label": "Project",
+     "cmd": "ProCmdSketProject"
+    },
+    "d": {
+     "label": "Line",
+     "cmd": "ProCmdSketLine"
+    },
+    "ww": {
+     "label": "Equal",
+     "cmd": "ProCmdSketEqualConstr"
+    },
+    "qw": {
+     "label": "Reference dimension",
+     "cmd": "ProCmdSketDimRef"
+    },
+    "xd": {
+     "label": "Centerline",
+     "cmd": "ProCmdSketCenterline"
+    },
+    "xb": {
+     "label": "Rectangle",
+     "cmd": "ProCmdSketRectangle"
+    },
+    "wz": {
+     "label": "Symmetric",
+     "cmd": "ProCmdSketSymmetryConstr"
+    },
+    "xx": {
+     "label": "Measure",
+     "cmd": "ProCmdNmdTool"
+    },
+    "wf": {
+     "label": "Fillet",
+     "cmd": "ProCmdSketCirFilletWConstr"
+    },
+    "xs": {
+     "label": "Offset",
+     "cmd": "ProCmdSketOffset"
+    }
+   }
+  }
+ }
+}

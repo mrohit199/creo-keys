@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Creo Keys</title>
+<script src="/creojs.js"></script>
+<style>
+  body { font-family: "Segoe UI", sans-serif; margin: 0; padding: 12px; background: #f5f6f8; color: #1c2430; font-size: 13px; }
+  h1 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 17px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #c33; display: inline-block; }
+  .dot.ok { background: #2a9d4b; }
+  .card { background: #fff; border: 1px solid #dde1e6; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; }
+  .big { font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 22px; letter-spacing: 1px; }
+  .muted { color: #66707c; }
+  .row { display: flex; justify-content: space-between; gap: 8px; margin: 2px 0; }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 2px 4px; border-top: 1px solid #eef1f4; }
+  td.k { font-family: Bahnschrift, monospace; font-weight: 600; width: 40px; }
+  button { font: inherit; padding: 3px 9px; border: 1px solid #c5ccd4; background: #fff; border-radius: 5px; cursor: pointer; }
+  #err { color: #b3261e; white-space: pre-wrap; }
+  #warn { color: #8a5a00; white-space: pre-wrap; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1><span id="dot" class="dot"></span>Creo Keys</h1>
+<div class="card">
+  <div class="row"><span class="muted">Keys loaded</span><span id="set" class="big">-</span></div>
+  <div class="row"><span class="muted">Creo window</span><span id="mode">-</span></div>
+  <div class="row"><span class="muted">Last switch</span><span id="last">-</span></div>
+  <div class="row"><span class="muted">Trail</span><span id="trail" style="font-size:11px;text-align:right">-</span></div>
+</div>
+<div class="card"><table id="keys"></table></div>
+<div class="card muted">
+  Keep this page loaded (collapse the browser panel). If you open another page here, the keys stay on the last mode:
+  run mapkey <code>ck</code> to bring Creo Keys back.
+  <div style="margin-top:6px"><button id="rebuild" type="button">Rebuild keys</button></div>
+</div>
+<div id="warn"></div>
+<div id="err"></div>
+
+<script type="text/creojs">
+function getSession() {
+  return pfcGetCurrentSessionWithCompatibility(pfcCreoCompatibility.C3Compatible);
+}
+function ping() {
+  var s = getSession();
+  return { ok: true, hasSession: !!s, canLoad: typeof s.LoadConfigFile === "function", canSet: typeof s.SetConfigOption === "function" };
+}
+function getMode() {
+  var s = getSession(), m = null;
+  try { m = s.CurrentModel; } catch (e) { m = null; }
+  if (!m) return { mode: "none" };
+  var t = m.Type;
+  if (t === pfcModelType.MDL_PART) return { mode: "part" };
+  if (t === pfcModelType.MDL_ASSEMBLY) return { mode: "assembly" };
+  if (t === pfcModelType.MDL_DRAWING) return { mode: "drawing" };
+  return { mode: "other" };
+}
+// Way 1: load the whole mode file, like File > Options > Configuration Editor > Import.
+function loadFile(path) {
+  getSession().LoadConfigFile(path);
+  return { ok: true };
+}
+// Way 2: set each mapkey on its own.
+function setKeys(list) {
+  var s = getSession();
+  for (var i = 0; i < list.length; i++) s.SetConfigOption("mapkey", list[i][0] + " " + list[i][1]);
+  return { ok: true, n: list.length };
+}
+</script>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function withTimeout(p, ms, what) {
+  return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(what + " timed out")), ms))]);
+}
+let chain = Promise.resolve();
+function creo(fn, ...args) {          // one Creo.js call at a time
+  const run = chain.then(() => withTimeout(CreoJS[fn](...args), 5000, fn));
+  chain = run.catch(() => {});
+  return run;
+}
+async function post(url, data) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data || {}) });
+  return r.json();
+}
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function showErr(e) { $("err").textContent = e ? String(e.message || e) : ""; }
+
+async function waitBridge() {
+  const t0 = Date.now();
+  while (Date.now() - t0 < 20000) {
+    if (typeof CreoJS !== "undefined" && CreoJS && typeof CreoJS.ping === "function") {
+      try { return await withTimeout(CreoJS.ping(), 3000, "connection check"); } catch (e) {}
+    }
+    await sleep(500);
+  }
+  return null;
+}
+
+let STATUS = null, CAPS = null, loadedKey = null, method = localStorage.getItem("ck.method") || "";
+function render() {
+  if (!STATUS) return;
+  const set = STATUS.state.set;
+  const rows = STATUS.table[set] || [];
+  $("keys").innerHTML = rows.slice().sort((a, b) => a[0].localeCompare(b[0]))
+    .map((r) => "<tr><td class=k>" + esc(r[0].toUpperCase()) + "</td><td>" + esc(r[1]) + "</td></tr>").join("");
+  $("warn").textContent = (STATUS.warnings || []).length ? "Notes:\n" + STATUS.warnings.join("\n") : "";
+}
+
+async function switchTo(st) {
+  const key = st.set + "#" + st.gen;
+  if (key === loadedKey) return;
+  const t0 = Date.now();
+  let ok = false, used = "", error = "";
+  const ways = method === "set" ? ["set", "load"] : ["load", "set"];
+  for (const w of ways) {
+    try {
+      if (w === "load") { if (!CAPS.canLoad) throw new Error("LoadConfigFile is not in this Creo.js"); await creo("loadFile", st.file); }
+      else { const k = await (await fetch("/api/keys")).json(); await creo("setKeys", k.mapkeys); }
+      ok = true; used = w; break;
+    } catch (e) { error += (error ? " | " : "") + w + ": " + (e.message || e); }
+  }
+  if (ok && used !== method) { method = used; localStorage.setItem("ck.method", used); }
+  loadedKey = ok ? key : null;
+  await post("/api/creo/loaded", { set: st.set, gen: st.gen, ok, method: used, error });
+  $("set").textContent = (STATUS && STATUS.titles[st.set] || st.set).toUpperCase();
+  $("last").textContent = ok ? st.set + " in " + (Date.now() - t0) + " ms (" + used + ")" : "failed";
+  showErr(ok ? "" : "Couldn't load the " + st.set + " keys: " + error);
+  if (!ok) await sleep(2000);       // don't hammer Creo when it refuses
+}
+
+async function modeLoop() {
+  for (;;) {
+    try {
+      const m = await creo("getMode");
+      const st = await post("/api/creo/state", { mode: m.mode });
+      $("mode").textContent = m.mode + (st.sketch ? " (sketch)" : "");
+      if (STATUS) STATUS.state = st;
+      await switchTo(st);
+      render();
+      $("dot").classList.add("ok");
+    } catch (e) {
+      $("dot").classList.remove("ok");
+      showErr(e);
+      await sleep(1000);
+    }
+    await sleep(300);
+  }
+}
+
+async function refreshStatus() {
+  STATUS = await (await fetch("/api/status")).json();
+  render();
+  const t = STATUS.trail ? STATUS.trail.split(/[\\/]/).pop() + " (" + STATUS.trailAge + " s ago)" : "none found in " + STATUS.trailDir;
+  $("trail").textContent = "v" + STATUS.version + " | " + t + (STATUS.stack.length ? " | " + STATUS.stack.join(" > ") : "");
+}
+setInterval(() => refreshStatus().catch(() => {}), 2000);
+
+$("rebuild").onclick = async () => {
+  try { const r = await post("/api/rebuild"); $("last").textContent = r.ok ? "rebuilt: " + r.keys + " keys" : r.error; await refreshStatus(); } catch (e) { showErr(e); }
+};
+
+window.addEventListener("load", async () => {
+  try { await refreshStatus(); } catch (e) { showErr("Creo Keys helper not running? Start Start-CreoKeys.cmd"); return; }
+  CAPS = await waitBridge();
+  if (!CAPS) {
+    showErr(!STATUS.creojs ? "The helper can't find Creo's creojs.js file. Set the CREOKEYS_CREOJS environment variable to its full path and restart the helper."
+      : typeof CreoJS === "undefined" ? "creojs.js didn't load (" + STATUS.creojs + "). Open this page with the ck mapkey inside Creo, not in Edge or Chrome."
+      : "Creo.js is not answering. Open this page with the ck mapkey inside Creo.");
+    return;
+  }
+  if (!CAPS.canLoad && !CAPS.canSet) { showErr("This Creo.js can't change config options, so Creo Keys can't switch keys."); return; }
+  modeLoop();
+});
+</script>
+</body>
+</html>
