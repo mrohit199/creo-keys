@@ -1,5 +1,7 @@
 # Creo Keys
 
+> **This project has moved.** Creo Keys now lives in [creo-automation-toolkit](https://github.com/mrohit199/creo-automation-toolkit/tree/main/creo-keys), together with my other Creo tools. This copy is archived and no longer updated.
+
 Mode-aware left-hand mapkeys for PTC Creo Parametric. The same short keys do a different job in each Creo mode:
 `q` is Dimension in a drawing, Edit Definition in a part or assembly, and Dimension in Sketcher.
 `xv` is General View in a drawing, View Normal in a part, Sketch View in Sketcher. Your right hand stays on the mouse.
